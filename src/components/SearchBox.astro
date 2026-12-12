@@ -53,7 +53,6 @@
     const input = document.getElementById('search-input') as HTMLInputElement;
     const clearBtn = document.getElementById('search-clear-btn') as HTMLButtonElement;
     const engineTabs = document.querySelectorAll('.engine-tab');
-    const feedbackBanner = document.getElementById('search-feedback');
 
     let currentBaseUrl = 'https://www.google.com/search?q=';
 
@@ -88,64 +87,14 @@
         });
     }
 
-    // 3. Filtro em Tempo Real dos Links da Página
-    function filtrarLinksNaPagina(termo: string) {
-        const query = termo.toLowerCase().trim();
-        const cards = document.querySelectorAll('.category-card');
-        let totalEncontrados = 0;
-
-        if (!query) {
-            // Restaura tudo
-            cards.forEach(card => {
-                card.classList.remove('is-hidden');
-                card.querySelectorAll('.link-item').forEach(link => {
-                    link.classList.remove('is-hidden', 'is-match');
-                });
-            });
-            if (feedbackBanner) feedbackBanner.style.display = 'none';
-            if (clearBtn) clearBtn.style.display = 'none';
-            return;
-        }
-
-        if (clearBtn) clearBtn.style.display = 'block';
-
-        cards.forEach(card => {
-            const links = card.querySelectorAll('.link-item');
-            let cardTemMatch = false;
-
-            links.forEach(link => {
-                const altText = link.getAttribute('data-name')?.toLowerCase() || '';
-                const hrefText = link.getAttribute('href')?.toLowerCase() || '';
-                
-                if (altText.includes(query) || hrefText.includes(query)) {
-                    link.classList.remove('is-hidden');
-                    link.classList.add('is-match');
-                    cardTemMatch = true;
-                    totalEncontrados++;
-                } else {
-                    link.classList.add('is-hidden');
-                    link.classList.remove('is-match');
-                }
-            });
-
-            if (cardTemMatch) {
-                card.classList.remove('is-hidden');
-            } else {
-                card.classList.add('is-hidden');
-            }
-        });
-
-        if (feedbackBanner) {
-            feedbackBanner.style.display = 'block';
-            feedbackBanner.textContent = totalEncontrados > 0 
-                ? `⚡ ${totalEncontrados} atalho(s) encontrado(s) na página. Pressione Enter para buscar na web.`
-                : `Nenhum atalho salvo com "${termo}". Pressione Enter para buscar na web.`;
-        }
+    // 3. Filtro em Tempo Real dos Links da Página (sincronizado com abas)
+    function emitirBusca(termo: string) {
+        window.dispatchEvent(new CustomEvent('dioup:search-change', { detail: { query: termo } }));
     }
 
     if (input) {
         input.addEventListener('input', (e) => {
-            filtrarLinksNaPagina((e.target as HTMLInputElement).value);
+            emitirBusca((e.target as HTMLInputElement).value);
         });
     }
 
@@ -154,7 +103,7 @@
         clearBtn.addEventListener('click', () => {
             if (input) {
                 input.value = '';
-                filtrarLinksNaPagina('');
+                emitirBusca('');
                 input.focus();
             }
         });
@@ -169,7 +118,7 @@
         } else if (e.key === 'Escape' && document.activeElement === input) {
             if (input.value) {
                 input.value = '';
-                filtrarLinksNaPagina('');
+                emitirBusca('');
             } else {
                 input.blur();
             }

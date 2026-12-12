@@ -11,8 +11,8 @@ const categories = [
         icon: "fas fa-bolt",
         links: [
             { href: "https://progresso-pessoal.netlify.app/", img: "/images/imglink/webp/produtividade/progresso.webp", alt: "progresso", title: "Progresso.app" },
-			{ href: "https://mail.google.com/mail/u/0/#inbox", img: "/images/imglink/webp/produtividade/gmail.webp", alt: "progresso", title: "Gmail" },
-			{ href: "https://outlook.live.com/mail/", img: "/images/imglink/webp/produtividade/outlook.webp", alt: "progresso", title: "Outlook" },
+            { href: "https://mail.google.com/mail/u/0/#inbox", img: "/images/imglink/webp/produtividade/gmail.webp", alt: "gmail", title: "Gmail" },
+            { href: "https://outlook.live.com/mail/", img: "/images/imglink/webp/produtividade/outlook.webp", alt: "outlook", title: "Outlook" },
         ]
     },
     {
@@ -23,11 +23,11 @@ const categories = [
             { href: "https://chatgpt.com/", img: "/images/imglink/webp/ia/chatgpt.webp", alt: "chatgpt", title: "ChatGPT" },
             { href: "https://chat.deepseek.com/", img: "/images/imglink/webp/ia/deepseek.webp", alt: "deepseek", title: "DeepSeek" },
             { href: "https://gemini.google.com/app", img: "/images/imglink/webp/ia/gemini.webp", alt: "gemini", title: "Gemini" },
-            { href: "https://claude.ai/new", img: "/images/imglink/webp/ia/claude.webp", alt: "grok", title: "Claude" },			
-            { href: "https://www.meta.ai/", img: "/images/imglink/webp/ia/metaai.webp", alt: "metaai", title: "Meta AI" },      
+            { href: "https://claude.ai/new", img: "/images/imglink/webp/ia/claude.webp", alt: "claude", title: "Claude" },
+            { href: "https://www.meta.ai/", img: "/images/imglink/webp/ia/metaai.webp", alt: "metaai", title: "Meta AI" },
             { href: "https://manus.im/app", img: "/images/imglink/webp/ia/manus.webp", alt: "manus", title: "Manus" },
             { href: "https://grok.com/git", img: "/images/imglink/webp/ia/grok.webp", alt: "grok", title: "Grok" },
-			{ href: "https://muse.ai/", img: "/images/imglink/webp/ia/muse.webp", alt: "grok", title: "Muse" },
+            { href: "https://muse.ai/", img: "/images/imglink/webp/ia/muse.webp", alt: "muse", title: "Muse" },
         ]
     },
     {
@@ -137,11 +137,11 @@ const categories = [
 
     <!-- Barra de Navegação Rápida de Categorias -->
     <nav class="category-nav-wrapper" aria-label="Filtro de categorias">
-        <button class="nav-tab-btn active" data-tab="all">
+        <button class="nav-tab-btn active" data-tab="all" aria-pressed="true">
             <i class="fas fa-th-large"></i> Todos
         </button>
         {categories.map(cat => (
-            <button class="nav-tab-btn" data-tab={cat.id}>
+            <button class="nav-tab-btn" data-tab={cat.id} aria-pressed="false">
                 <i class={cat.icon}></i> {cat.title}
             </button>
         ))}
@@ -164,25 +164,93 @@ const categories = [
     <Footer />
 
     <script>
-        // Sistema de Abas de Navegação Rápida
+        // Sistema unificado de Filtro (Abas de Categoria + Busca Instantânea)
+        const mainGrid = document.getElementById('main-grid');
         const tabBtns = document.querySelectorAll('.nav-tab-btn');
         const cards = document.querySelectorAll('.category-card');
+        const feedbackBanner = document.getElementById('search-feedback');
+        const clearBtn = document.getElementById('search-clear-btn') as HTMLButtonElement | null;
+
+        let activeCategory = 'all';
+        let activeSearchQuery = '';
+
+        function aplicarFiltros() {
+            const query = activeSearchQuery.toLowerCase().trim();
+            let totalEncontrados = 0;
+
+            if (mainGrid) {
+                mainGrid.classList.toggle('is-single-category', activeCategory !== 'all' && !query);
+            }
+
+            if (clearBtn) {
+                clearBtn.style.display = query ? 'block' : 'none';
+            }
+
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                const matchesCategory = activeCategory === 'all' || cardCategory === activeCategory;
+                const links = card.querySelectorAll('.link-item');
+
+                if (!matchesCategory) {
+                    card.classList.add('is-hidden');
+                    return;
+                }
+
+                if (!query) {
+                    card.classList.remove('is-hidden');
+                    links.forEach(link => link.classList.remove('is-hidden', 'is-match'));
+                    return;
+                }
+
+                let cardTemMatch = false;
+                links.forEach(link => {
+                    const altText = link.getAttribute('data-name')?.toLowerCase() || '';
+                    const titleText = link.querySelector('.link-title')?.textContent?.toLowerCase() || '';
+                    const hrefText = link.getAttribute('href')?.toLowerCase() || '';
+
+                    if (altText.includes(query) || titleText.includes(query) || hrefText.includes(query)) {
+                        link.classList.remove('is-hidden');
+                        link.classList.add('is-match');
+                        cardTemMatch = true;
+                        totalEncontrados++;
+                    } else {
+                        link.classList.add('is-hidden');
+                        link.classList.remove('is-match');
+                    }
+                });
+
+                card.classList.toggle('is-hidden', !cardTemMatch);
+            });
+
+            if (feedbackBanner) {
+                if (!query) {
+                    feedbackBanner.style.display = 'none';
+                } else {
+                    feedbackBanner.style.display = 'block';
+                    feedbackBanner.textContent = totalEncontrados > 0
+                        ? `⚡ ${totalEncontrados} atalho(s) encontrado(s) na página. Pressione Enter para buscar na web.`
+                        : `Nenhum atalho salvo com "${activeSearchQuery.trim()}". Pressione Enter para buscar na web.`;
+                }
+            }
+        }
 
         tabBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                tabBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                const targetTab = btn.getAttribute('data-tab');
-
-                cards.forEach(card => {
-                    if (targetTab === 'all' || card.getAttribute('data-category') === targetTab) {
-                        card.classList.remove('is-hidden');
-                    } else {
-                        card.classList.add('is-hidden');
-                    }
+                tabBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
                 });
+                btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
+                activeCategory = btn.getAttribute('data-tab') || 'all';
+                aplicarFiltros();
             });
+        });
+
+        window.addEventListener('dioup:search-change', (e: Event) => {
+            const customEvent = e as CustomEvent<{ query: string }>;
+            activeSearchQuery = customEvent.detail?.query || '';
+            aplicarFiltros();
         });
     </script>
 </body>
