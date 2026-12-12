@@ -32,32 +32,3 @@ import SearchBox from './SearchBox.astro';
     <SearchBox />
 </header>
 
-<script>
-    // Gerenciador de Tema (Dark / Light)
-    const themeBtn = document.getElementById('theme-toggle');
-    const themeIcon = document.getElementById('theme-icon');
-    const themeText = document.getElementById('theme-text');
-
-    function aplicarTema(tema: string) {
-        if (tema === 'light') {
-            document.documentElement.setAttribute('data-theme', 'light');
-            if (themeIcon) themeIcon.className = 'fas fa-sun';
-            if (themeText) themeText.textContent = 'Modo Claro';
-        } else {
-            document.documentElement.removeAttribute('data-theme');
-            if (themeIcon) themeIcon.className = 'fas fa-moon';
-            if (themeText) themeText.textContent = 'Modo Escuro';
-        }
-        localStorage.setItem('dioup_theme', tema);
-    }
-
-    // Inicialização
-    const temaSalvo = localStorage.getItem('dioup_theme') || 'dark';
-    aplicarTema(temaSalvo);
-
-    themeBtn?.addEventListener('click', () => {
-        const temaAtual = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        const novoTema = temaAtual === 'light' ? 'dark' : 'light';
-        aplicarTema(novoTema);
-    });
-</script>

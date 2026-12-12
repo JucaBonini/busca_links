@@ -135,18 +135,6 @@ const categories = [
 <body>
     <Header />
 
-    <!-- Barra de Navegação Rápida de Categorias -->
-    <nav class="category-nav-wrapper" aria-label="Filtro de categorias">
-        <button class="nav-tab-btn active" data-tab="all" aria-pressed="true">
-            <i class="fas fa-th-large"></i> Todos
-        </button>
-        {categories.map(cat => (
-            <button class="nav-tab-btn" data-tab={cat.id} aria-pressed="false">
-                <i class={cat.icon}></i> {cat.title}
-            </button>
-        ))}
-    </nav>
-
     <!-- Conteúdo Principal com Grade Bento -->
     <main>
         <div class="categories-grid" id="main-grid">
